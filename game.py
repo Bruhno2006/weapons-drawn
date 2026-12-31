@@ -18,6 +18,3 @@ for _ in range(10):
     user_card = random.choice(bunch_of_cards)
 
     print(f"\nUser picked the {user_card.name}!")
-
-# for _ in range(10):
-#     print(user_card.roll_points())
