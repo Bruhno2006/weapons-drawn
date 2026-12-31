@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "deck_name": "Main Deck",
+  "cards": [
+    {
+      "name": "Sword",
+      "rarity": "common",
+      "points": 5,
+      "attribute": "ATTACK",
+      "durability": 1,
+      "dice_sides": [30, 30, 30, 30, 30],
+      "roll_cap": null,
+      "current_rolls": [1],
+      "bonuses": [
+        {
+          "match_kind": "per-die",
+          "min_group_size": 2,
+          "multiplier": 2,
+          "flat_bonus": 0,
+          "stack_groups": false,
+          "effect": null,
+          "conditions": [
+            {
+              "check": { "name": "Check 1", "op": "mod_eq", "divisor": 3, "remainder": 0 },
+              "multiplier": 3,
+              "flat_bonus": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shield",
+      "rarity": "uncommon",
+      "points": 0,
+      "attribute": "DEFENSE",
+      "durability": 3,
+      "dice_sides": [6, 6],
+      "roll_cap": null,
+      "current_rolls": [1, 1],
+      "bonuses": []
+    }
+  ]
+}
