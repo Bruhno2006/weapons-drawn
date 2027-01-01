@@ -23,23 +23,23 @@ def compile_condition(spec: dict[str, Any]) -> tuple[str, Callable[[int], bool]]
     op = spec["op"]
     name = spec.get("name", op)
 
-    if op == "mod_eq":
+    if op in ("mod_eq", "%"):
         divisor = spec["divisor"]
         remainder = spec.get("remainder", 0)
         return name, lambda a, d=divisor, r=remainder: a % d == r
-    if op == "eq":
+    if op in ("eq", "=="):
         value = spec["value"]
         return name, lambda a, v=value: a == v
-    if op == "gte":
+    if op in ("gte", ">="):
         value = spec["value"]
         return name, lambda a, v=value: a >= v
-    if op == "gt":
+    if op in ("gt", ">"):
         value = spec["value"]
         return name, lambda a, v=value: a > v
-    if op == "lte":
+    if op in ("lte", "<="):
         value = spec["value"]
         return name, lambda a, v=value: a <= v
-    if op == "lt":
+    if op in ("lt", "<"):
         value = spec["value"]
         return name, lambda a, v=value: a < v
 

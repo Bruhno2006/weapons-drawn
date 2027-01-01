@@ -1,0 +1,385 @@
+{
+    "version": 1,
+    "deck_name": "Chaos Vault Deck",
+    "cards": [
+        {
+            "name": "lucky coin pouch",
+            "rarity": "uncommon",
+            "points": 0,
+            "attribute": "ATTACK",
+            "durability": 4,
+            "dice_sides": [
+                6,
+                6,
+                6
+            ],
+            "roll_cap": null,
+            "current_rolls": [
+                0,
+                0,
+                0
+            ],
+            "bonuses": [
+                {
+                    "match_kind": "duplicates",
+                    "min_group_size": 2,
+                    "conditions": [
+                        {
+                            "name": "Shiny Pair",
+                            "op": "gte",
+                            "value": 4
+                        }
+                    ],
+                    "multiplier": 2,
+                    "flat_bonus": 5,
+                    "stack_groups": true
+                },
+                {
+                    "match_kind": "all-unique",
+                    "conditions": [
+                        {
+                            "name": "No Snake Eyes",
+                            "op": "eq",
+                            "value": 1
+                        }
+                    ],
+                    "multiplier": 1,
+                    "flat_bonus": 6,
+                    "stack_groups": false
+                }
+            ],
+            "special": "coin toss",
+            "effect": null
+        },
+        {
+            "name": "clockwork chakram",
+            "rarity": "rare",
+            "points": 0,
+            "attribute": "ATTACK",
+            "durability": 5,
+            "dice_sides": [
+                12,
+                12
+            ],
+            "roll_cap": null,
+            "current_rolls": [
+                0,
+                0
+            ],
+            "bonuses": [
+                {
+                    "match_kind": "all-match",
+                    "min_group_size": 2,
+                    "conditions": [
+                        {
+                            "name": "Synchronized Gears",
+                            "op": "mod_eq",
+                            "divisor": 3,
+                            "remainder": 0
+                        }
+                    ],
+                    "multiplier": 2,
+                    "flat_bonus": 10,
+                    "stack_groups": false
+                },
+                {
+                    "match_kind": "extreme-high",
+                    "conditions": [
+                        {
+                            "name": "High Noon Strike",
+                            "op": "eq",
+                            "value": 12
+                        }
+                    ],
+                    "multiplier": 1,
+                    "flat_bonus": 15,
+                    "stack_groups": false
+                }
+            ],
+            "special": "boomerang",
+            "effect": "BLEED"
+        },
+        {
+            "name": "loaded spaghetti cannon",
+            "rarity": "rare",
+            "points": 0,
+            "attribute": "ATTACK",
+            "durability": 3,
+            "dice_sides": [
+                20,
+                20
+            ],
+            "roll_cap": null,
+            "current_rolls": [
+                0,
+                0
+            ],
+            "bonuses": [
+                {
+                    "match_kind": "per-die",
+                    "conditions": [
+                        {
+                            "name": "Al Dente Even",
+                            "op": "mod_eq",
+                            "divisor": 2,
+                            "remainder": 0
+                        }
+                    ],
+                    "multiplier": 1,
+                    "flat_bonus": 8,
+                    "stack_groups": true
+                },
+                {
+                    "match_kind": "extreme-low",
+                    "conditions": [
+                        {
+                            "name": "Dropped Meatball",
+                            "op": "lte",
+                            "value": 3
+                        }
+                    ],
+                    "multiplier": 2,
+                    "flat_bonus": 12,
+                    "stack_groups": false
+                }
+            ],
+            "special": "sauce splatter",
+            "effect": "BLIND"
+        },
+        {
+            "name": "straight flush katana",
+            "rarity": "legendary",
+            "points": 0,
+            "attribute": "ATTACK",
+            "durability": 4,
+            "dice_sides": [
+                10,
+                10,
+                10,
+                10,
+                10
+            ],
+            "roll_cap": null,
+            "current_rolls": [
+                0,
+                0,
+                0,
+                0,
+                0
+            ],
+            "bonuses": [
+                {
+                    "match_kind": "straight",
+                    "conditions": [
+                        {
+                            "name": "High-Roller Run",
+                            "op": "gte",
+                            "value": 2
+                        }
+                    ],
+                    "multiplier": 3,
+                    "flat_bonus": 35,
+                    "stack_groups": false
+                },
+                {
+                    "match_kind": "duplicates",
+                    "min_group_size": 3,
+                    "conditions": [
+                        {
+                            "name": "Triple Threat",
+                            "op": "gt",
+                            "value": 5
+                        }
+                    ],
+                    "multiplier": 2,
+                    "flat_bonus": 20,
+                    "stack_groups": true
+                }
+            ],
+            "special": "blade dance",
+            "effect": "BLEED"
+        },
+        {
+            "name": "rubber chicken of doom",
+            "rarity": "legendary",
+            "points": 0,
+            "attribute": "ATTACK",
+            "durability": 6,
+            "dice_sides": [
+                8,
+                8,
+                8
+            ],
+            "roll_cap": null,
+            "current_rolls": [
+                0,
+                0,
+                0
+            ],
+            "bonuses": [
+                {
+                    "match_kind": "per-die",
+                    "conditions": [
+                        {
+                            "name": "Squeak of Fury",
+                            "op": "mod_eq",
+                            "divisor": 2,
+                            "remainder": 1
+                        }
+                    ],
+                    "multiplier": 1,
+                    "flat_bonus": 9,
+                    "stack_groups": true
+                },
+                {
+                    "match_kind": "extreme-low",
+                    "conditions": [
+                        {
+                            "name": "Honk of Desperation",
+                            "op": "lt",
+                            "value": 3
+                        }
+                    ],
+                    "multiplier": 3,
+                    "flat_bonus": 15,
+                    "stack_groups": false
+                }
+            ],
+            "special": "psychic squeak",
+            "effect": "STUN"
+        },
+        {
+            "name": "grandma's cast iron skillet",
+            "rarity": "rare",
+            "points": 0,
+            "attribute": "DEFEND",
+            "durability": 5,
+            "dice_sides": [
+                15,
+                15
+            ],
+            "roll_cap": null,
+            "current_rolls": [
+                0,
+                0
+            ],
+            "bonuses": [
+                {
+                    "match_kind": "duplicates",
+                    "min_group_size": 2,
+                    "conditions": [
+                        {
+                            "name": "Seasoned Clang",
+                            "op": "gte",
+                            "value": 7
+                        }
+                    ],
+                    "multiplier": 2,
+                    "flat_bonus": 14,
+                    "stack_groups": false
+                },
+                {
+                    "match_kind": "all-unique",
+                    "conditions": [
+                        {
+                            "name": "No Burnt Pancakes",
+                            "op": "lte",
+                            "value": 4
+                        }
+                    ],
+                    "multiplier": 1,
+                    "flat_bonus": 10,
+                    "stack_groups": false
+                }
+            ],
+            "special": "deflect",
+            "effect": "STUN"
+        },
+        {
+            "name": "espresso shot flask",
+            "rarity": "uncommon",
+            "points": 0,
+            "attribute": "HEAL",
+            "durability": 2,
+            "dice_sides": [
+                10,
+                10,
+                10
+            ],
+            "roll_cap": null,
+            "current_rolls": [
+                0,
+                0,
+                0
+            ],
+            "bonuses": [
+                {
+                    "match_kind": "all-match",
+                    "min_group_size": 3,
+                    "conditions": [
+                        {
+                            "name": "Triple Shot Jitters",
+                            "op": "mod_eq",
+                            "divisor": 2,
+                            "remainder": 1
+                        }
+                    ],
+                    "multiplier": 2,
+                    "flat_bonus": 12,
+                    "stack_groups": false
+                }
+            ],
+            "special": "haste",
+            "effect": null
+        },
+        {
+            "name": "quantum toaster",
+            "rarity": "legendary",
+            "points": 0,
+            "attribute": "ATTACK",
+            "durability": 3,
+            "dice_sides": [
+                6,
+                12,
+                20
+            ],
+            "roll_cap": null,
+            "current_rolls": [
+                0,
+                0,
+                0
+            ],
+            "bonuses": [
+                {
+                    "match_kind": "extreme-high",
+                    "conditions": [
+                        {
+                            "name": "Pop-Up Singularity",
+                            "op": "gte",
+                            "value": 18
+                        }
+                    ],
+                    "multiplier": 2,
+                    "flat_bonus": 25,
+                    "stack_groups": false
+                },
+                {
+                    "match_kind": "per-die",
+                    "conditions": [
+                        {
+                            "name": "Crumbs of Fate",
+                            "op": "mod_eq",
+                            "divisor": 5,
+                            "remainder": 0
+                        }
+                    ],
+                    "multiplier": 1,
+                    "flat_bonus": 10,
+                    "stack_groups": true
+                }
+            ],
+            "special": "paradox toast",
+            "effect": "BURN"
+        }
+    ]
+}
