@@ -132,7 +132,7 @@ class Card:
     @cap.setter
     def cap(self, roll_cap: int | None):
         if roll_cap is not None and (
-            not isinstance(roll_cap, int) or isinstance(roll_cap, bool) or roll_cap <= 0
+            not isinstance(roll_cap, int) or isinstance(roll_cap, bool) or roll_cap < 0
         ):
             raise ValueError("integer cap is expected")
         self.__roll_cap = roll_cap
