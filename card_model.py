@@ -1,3 +1,4 @@
+from collections import Counter
 import random
 from dataclasses import dataclass
 from typing import Callable, Literal
@@ -8,8 +9,6 @@ MatchKind = Literal["per-die", "duplicates", "effect"]
 @dataclass(frozen=True)
 class DieCondition:
     check: Callable[[int], bool]
-    multiplier: int = 1
-    flat_bonus: int = 0
     name: str | None = None
 
 
@@ -21,7 +20,6 @@ class BonusRule:
     multiplier: int = 1
     flat_bonus: int = 0
     stack_groups: bool = True
-    effect: str | None = None
 
 
 class Card:
@@ -34,6 +32,8 @@ class Card:
         durability: int = 1,
         dice_sides: list[int] | None = None,
         bonuses: list[BonusRule] | None = None,
+        special: str | None = None,
+        effect: str | None = None,
         roll_cap: int | None = None,
     ):
         self.name = name
@@ -41,8 +41,10 @@ class Card:
         self.points = points
         self.attribute = attribute
         self.durability = durability
-        self.dice = [1] if dice_sides is None else dice_sides
+        self.dice = [0] if dice_sides is None else dice_sides
         self.__bonuses = list(bonuses) if bonuses is not None else []
+        self.__special = special
+        self.__effect = effect
         self.__roll_cap = None
         if roll_cap is not None:
             self.cap = roll_cap
@@ -121,7 +123,7 @@ class Card:
         ):
             raise ValueError("list of max die integers are expected")
         self.__dice_sides = list(dice_sides)
-        self.__rolls = [1 for _ in range(len(self.__dice_sides))]
+        self.__rolls = [0 for _ in range(len(self.__dice_sides))]
 
     @property
     def cap(self) -> int | None:
@@ -139,30 +141,112 @@ class Card:
     def bonuses(self) -> list[BonusRule]:
         return list(self.__bonuses)
 
+    @property
+    def special(self) -> str | None:
+        return self.__special
+
+    @special.setter
+    def special(self, special: str | None):
+        if special is not None and (not isinstance(special, str)):
+            raise ValueError("string special is expected")
+        self.__special = special
+
+    @property
+    def effect(self) -> str | None:
+        return self.__effect
+
+    @effect.setter
+    def effect(self, effect: str | None):
+        if effect is not None and (not isinstance(effect, str)):
+            raise ValueError("string effect is expected")
+        self.__effect = effect
+
     def roll_dice(self) -> list[int]:
         self.__rolls = [
-            random.randint(1, min(d, self.cap) if self.cap is not None else d)
+            random.randint(0, min(d, self.cap) if self.cap is not None else d)
             for d in self.dice
         ]
         return list(self.__rolls)
 
     def bonus_check(self, rolls: list[int], current_total: int = 0) -> int:
+        if not rolls:
+            return 0
+
         total = current_total
         for bonus in self.bonuses:
-            if not bonus.conditions:
-                continue
-
             if bonus.match_kind == "per-die":
+                if not bonus.conditions:
+                    continue
+
                 rule_matches = 0
                 for roll in rolls:
-                    for cond in bonus.conditions:
-                        if cond.check(roll):
-                            rule_matches += 1
-                            total = total * cond.multiplier + cond.flat_bonus
+                    if any(cond.check(roll) for cond in bonus.conditions):
+                        rule_matches += 1
 
                 if rule_matches > 0:
                     exp = rule_matches if bonus.stack_groups else 1
                     total = total * (bonus.multiplier**exp) + (bonus.flat_bonus * exp)
+
+            elif bonus.match_kind == "duplicates":
+                counts = Counter(rolls)
+                groups = 0
+                for value, count in counts.items():
+                    condition_check = (
+                        True
+                        if not bonus.conditions
+                        else any(cond.check(value) for cond in bonus.conditions)
+                    )
+
+                    if count >= bonus.min_group_size and condition_check:
+                        groups += 1
+
+                if groups > 0:
+                    exp = groups if bonus.stack_groups else 1
+                    total = total * (bonus.multiplier**exp) + (bonus.flat_bonus * exp)
+
+            elif bonus.match_kind == "all-match":
+                if not bonus.conditions:
+                    continue
+
+                roll_match = len(rolls) >= bonus.min_group_size and all(
+                    any(cond.check(r) for cond in bonus.conditions) for r in rolls
+                )
+
+                if roll_match:
+                    exp = len(rolls) if bonus.stack_groups else 1
+                    total = total * (bonus.multiplier**exp) + (bonus.flat_bonus * exp)
+
+            elif bonus.match_kind == "none-match":
+                if not bonus.conditions:
+                    continue
+
+                roll_mismatch = not any(
+                    any(cond.check(r) for cond in bonus.conditions) for r in rolls
+                )
+
+                if roll_mismatch:
+                    total = total * bonus.multiplier + bonus.flat_bonus
+
+            elif bonus.match_kind == "extreme-high":
+                high_roll = max(rolls)
+                cond_ok = (
+                    True
+                    if not bonus.conditions
+                    else any(cond.check(high_roll) for cond in bonus.conditions)
+                )
+                if cond_ok:
+                    total = total * bonus.multiplier + bonus.flat_bonus
+
+            elif bonus.match_kind == "extreme-low":
+                low_roll = min(rolls)
+                cond_ok = (
+                    True
+                    if not bonus.conditions
+                    else any(cond.check(low_roll) for cond in bonus.conditions)
+                )
+                if cond_ok:
+                    total = total * bonus.multiplier + bonus.flat_bonus
+
         return total
 
     def roll_points(self, rolls: list[int] | None = None) -> int:
@@ -184,8 +268,7 @@ class Card:
                 bonus_list.append(extra.name)
 
         return f"""{self.rarity.capitalize()} {self.name}\n
-Durability: {self.durability}\n
-Attribute: {self.attribute}\n
-Dice: {self.dice}\n
-Bonus Conditions: {bonus_list}
-"""
+                    Durability: {self.durability}\n
+                    Attribute: {self.attribute}\n
+                    Dice: {self.dice}\n
+                    Bonus Conditions: {bonus_list} """
