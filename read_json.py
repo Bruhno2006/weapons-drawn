@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from typing import Any, Callable
 
-from card_model import BonusRule, Card, DieCondition
+from models.card_model import BonusRule, Card, DieCondition
 
 
 def deck_from_json(path: str) -> tuple[str, list[Card]]:
