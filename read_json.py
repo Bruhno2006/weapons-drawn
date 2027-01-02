@@ -1,9 +1,8 @@
 import json
 from pathlib import Path
 from typing import Any, Callable
-
-from models.card_model import BonusRule, Card, DieCondition
-
+from models.card_model import Card
+from abilities.bonus_rules import BonusRule, DieCondition
 
 def deck_from_json(path: str) -> tuple[str, list[Card]]:
     file = Path("deck_collection") / path

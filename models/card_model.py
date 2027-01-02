@@ -2,34 +2,7 @@ from collections import Counter
 import random
 from dataclasses import dataclass
 from typing import Callable, Literal
-
-MatchKind = Literal[
-    "per-die",
-    "duplicates",
-    "all-match",
-    "all-unique",
-    "extreme-high",
-    "extreme-low",
-    "straight",
-    "last-stand",
-]
-
-
-@dataclass(frozen=True)
-class DieCondition:
-    check: Callable[[int], bool]
-    name: str | None = None
-
-
-@dataclass(frozen=True)
-class BonusRule:
-    name: str = "Bonus Rule"
-    conditions: tuple[DieCondition, ...] = ()
-    match_kind: MatchKind = "per-die"
-    min_group_size: int = 2
-    multiplier: int = 1
-    flat_bonus: int = 0
-    stack_groups: bool = True
+from abilities.bonus_rules import BonusRule, DieCondition, evaluate_bonuses
 
 
 class Card:
@@ -179,201 +152,22 @@ class Card:
         ]
         return list(self.__rolls)
 
-    def bonus_check(
-        self, rolls: list[int], current_total: int = 0
-    ) -> tuple[int, list[str]]:
-        if not rolls:
-            return 0, []
-
-        total = current_total
-        triggered: list[str] = []
-
-        for bonus in self.bonuses:
-            cond_names = (
-                ", ".join(getattr(c, "name", str(c)) for c in bonus.conditions) or "any"
-            )
-            if bonus.match_kind == "per-die":
-                if not bonus.conditions:
-                    continue
-
-                rule_matches = 0
-                for roll in rolls:
-                    if any(cond.check(roll) for cond in bonus.conditions):
-                        rule_matches += 1
-
-                if rule_matches > 0:
-                    before_trigger_total = total
-                    exp = rule_matches if bonus.stack_groups else 1
-                    total = total * (bonus.multiplier**exp) + (bonus.flat_bonus * exp)
-                    triggered.append(
-                        f"{bonus.name} ({bonus.match_kind}) [{cond_names}] "
-                        f"({before_trigger_total} x {bonus.multiplier}**{exp} + {bonus.flat_bonus}*{exp})"
-                    )
-
-            elif bonus.match_kind == "duplicates":
-                counts = Counter(rolls)
-                groups = 0
-                min_group_size = getattr(bonus, "min_group_size", 2)
-
-                for value, count in counts.items():
-                    condition_check = (
-                        True
-                        if not bonus.conditions
-                        else any(cond.check(value) for cond in bonus.conditions)
-                    )
-
-                    if count >= min_group_size and condition_check:
-                        groups += 1
-
-                if groups > 0:
-                    before_trigger_total = total
-                    exp = groups if bonus.stack_groups else 1
-                    total = total * (bonus.multiplier**exp) + (bonus.flat_bonus * exp)
-                    triggered.append(
-                        f"{bonus.name} ({bonus.match_kind}) [{cond_names}] "
-                        f"({before_trigger_total} x {bonus.multiplier}**{exp} + {bonus.flat_bonus}*{exp})"
-                    )
-
-                elif bonus.match_kind == "all-match":
-                    same_value = (
-                        len(rolls) >= bonus.min_group_size and len(set(rolls)) == 1
-                    )
-                    cond_ok = (
-                        True
-                        if not bonus.conditions
-                        else all(
-                            any(cond.check(r) for cond in bonus.conditions)
-                            for r in rolls
-                        )
-                    )
-
-                    if same_value and cond_ok:
-                        before_trigger_total = total
-                        total = total * bonus.multiplier + bonus.flat_bonus
-                        triggered.append(
-                            f"{bonus.name} ({bonus.match_kind}) [{cond_names}] "
-                            f"({before_trigger_total} x {bonus.multiplier}**{exp} + {bonus.flat_bonus}*{exp})"
-                        )
-
-            elif bonus.match_kind == "all-unique":
-                all_unique = len(rolls) > 1 and len(set(rolls)) == len(rolls)
-
-                cond_ok = (
-                    True
-                    if not bonus.conditions
-                    else all(
-                        any(cond.check(r) for cond in bonus.conditions) for r in rolls
-                    )
-                )
-
-                if all_unique and cond_ok:
-                    before_trigger_total = total
-                    total = total * bonus.multiplier + bonus.flat_bonus
-                    triggered.append(
-                        f"{bonus.name} ({bonus.match_kind}) [{cond_names}] "
-                        f"({before_trigger_total} x {bonus.multiplier} + {bonus.flat_bonus})"
-                    )
-
-            elif bonus.match_kind == "extreme-high":
-                high_roll = max(rolls)
-                cond_ok = (
-                    True
-                    if not bonus.conditions
-                    else any(cond.check(high_roll) for cond in bonus.conditions)
-                )
-                if cond_ok:
-                    before_trigger_total = total
-                    total = total * bonus.multiplier + bonus.flat_bonus
-                    triggered.append(
-                        f"{bonus.name} ({bonus.match_kind}) [{cond_names}] "
-                        f"({before_trigger_total} x {bonus.multiplier} + {bonus.flat_bonus})"
-                    )
-
-            elif bonus.match_kind == "extreme-low":
-                low_roll = min(rolls)
-                cond_ok = (
-                    True
-                    if not bonus.conditions
-                    else any(cond.check(low_roll) for cond in bonus.conditions)
-                )
-                if cond_ok:
-                    before_trigger_total = total
-                    total = total * bonus.multiplier + bonus.flat_bonus
-                    triggered.append(
-                        f"{bonus.name} ({bonus.match_kind}) [{cond_names}] "
-                        f"({before_trigger_total} x {bonus.multiplier} + {bonus.flat_bonus})"
-                    )
-
-            elif bonus.match_kind == "straight":
-                straight_length = getattr(bonus, "length", 5)
-                unique_sorted_rolls = sorted(set(rolls))
-
-                consecutive = 1
-                matched = False
-
-                for i in range(1, len(unique_sorted_rolls)):
-                    if unique_sorted_rolls[i] == unique_sorted_rolls[i - 1] + 1:
-                        consecutive += 1
-                    else:
-                        consecutive = 1
-
-                    if consecutive >= straight_length:
-
-                        straight_slice = unique_sorted_rolls[
-                            i - straight_length + 1 : i + 1
-                        ]
-
-                        cond_ok = (
-                            True
-                            if not bonus.conditions
-                            else all(
-                                all(cond.check(r) for r in straight_slice)
-                                for cond in bonus.conditions
-                            )
-                        )
-
-                        if cond_ok:
-                            matched = True
-                            break
-
-                if matched:
-                    before_trigger_total = total
-                    total = total * bonus.multiplier + bonus.flat_bonus
-                    triggered.append(
-                        f"{bonus.name} ({bonus.match_kind}) [{cond_names}] "
-                        f"({before_trigger_total} x {bonus.multiplier}**{exp} + {bonus.flat_bonus}*{exp})"
-                    )
-
-            elif bonus.match_kind == "last-stand":
-                if self.__durability != 0:
-                    continue
-
-                cond_ok = (
-                    True
-                    if not bonus.conditions
-                    else any(
-                        any(cond.check(r) for cond in bonus.conditions) for r in rolls
-                    )
-                )
-
-                if cond_ok:
-                    before_trigger_total = total
-                    exp = groups if bonus.stack_groups else 1
-                    total = total * (bonus.multiplier**exp) + (bonus.flat_bonus * exp)
-                    triggered.append(
-                        f"{bonus.name} ({bonus.match_kind}) [{cond_names}] "
-                        f"({before_trigger_total} x {bonus.multiplier}**{exp} + {bonus.flat_bonus}*{exp})"
-                    )
-
-        return total, triggered
-
     def roll_points(self, rolls: list[int] | None = None) -> int:
         if rolls is None:
             rolls = self.roll_dice()
         else:
             self.__rolls = list(rolls)
 
-        total, self.last_triggered_bonuses = self.bonus_check(rolls, sum(rolls))
+        card_stats: dict = {
+            "name": self.name,
+            "attack": self.points,
+            "durability": self.durability,
+            "attribute": self.attribute
+        }
+
+        total, self.last_triggered_bonuses = evaluate_bonuses(
+            card=card_stats, rolls=rolls, bonuses=self.bonuses
+        )
         self.points = max(0, round(total))
         return self.__points
 
