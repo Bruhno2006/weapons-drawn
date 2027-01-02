@@ -11,6 +11,7 @@ MatchKind = Literal[
     "extreme-high",
     "extreme-low",
     "straight",
+    "last-stand",
 ]
 
 
@@ -22,6 +23,7 @@ class DieCondition:
 
 @dataclass(frozen=True)
 class BonusRule:
+    name: str = "Bonus Rule"
     conditions: tuple[DieCondition, ...] = ()
     match_kind: MatchKind = "per-die"
     min_group_size: int = 2
@@ -204,7 +206,7 @@ class Card:
                     exp = rule_matches if bonus.stack_groups else 1
                     total = total * (bonus.multiplier**exp) + (bonus.flat_bonus * exp)
                     triggered.append(
-                        f"{bonus.match_kind} [{cond_names}] "
+                        f"{bonus.name} ({bonus.match_kind}) [{cond_names}] "
                         f"({before_trigger_total} x {bonus.multiplier}**{exp} + {bonus.flat_bonus}*{exp})"
                     )
 
@@ -228,7 +230,7 @@ class Card:
                     exp = groups if bonus.stack_groups else 1
                     total = total * (bonus.multiplier**exp) + (bonus.flat_bonus * exp)
                     triggered.append(
-                        f"{bonus.match_kind} [{cond_names}] "
+                        f"{bonus.name} ({bonus.match_kind}) [{cond_names}] "
                         f"({before_trigger_total} x {bonus.multiplier}**{exp} + {bonus.flat_bonus}*{exp})"
                     )
 
@@ -249,7 +251,7 @@ class Card:
                         before_trigger_total = total
                         total = total * bonus.multiplier + bonus.flat_bonus
                         triggered.append(
-                            f"{bonus.match_kind} [{cond_names}] "
+                            f"{bonus.name} ({bonus.match_kind}) [{cond_names}] "
                             f"({before_trigger_total} x {bonus.multiplier}**{exp} + {bonus.flat_bonus}*{exp})"
                         )
 
@@ -268,7 +270,7 @@ class Card:
                     before_trigger_total = total
                     total = total * bonus.multiplier + bonus.flat_bonus
                     triggered.append(
-                        f"{bonus.match_kind} [{cond_names}] "
+                        f"{bonus.name} ({bonus.match_kind}) [{cond_names}] "
                         f"({before_trigger_total} x {bonus.multiplier} + {bonus.flat_bonus})"
                     )
 
@@ -283,7 +285,7 @@ class Card:
                     before_trigger_total = total
                     total = total * bonus.multiplier + bonus.flat_bonus
                     triggered.append(
-                        f"{bonus.match_kind} [{cond_names}] "
+                        f"{bonus.name} ({bonus.match_kind}) [{cond_names}] "
                         f"({before_trigger_total} x {bonus.multiplier} + {bonus.flat_bonus})"
                     )
 
@@ -298,7 +300,7 @@ class Card:
                     before_trigger_total = total
                     total = total * bonus.multiplier + bonus.flat_bonus
                     triggered.append(
-                        f"{bonus.match_kind} [{cond_names}] "
+                        f"{bonus.name} ({bonus.match_kind}) [{cond_names}] "
                         f"({before_trigger_total} x {bonus.multiplier} + {bonus.flat_bonus})"
                     )
 
@@ -338,7 +340,28 @@ class Card:
                     before_trigger_total = total
                     total = total * bonus.multiplier + bonus.flat_bonus
                     triggered.append(
-                        f"{bonus.match_kind} [{cond_names}] "
+                        f"{bonus.name} ({bonus.match_kind}) [{cond_names}] "
+                        f"({before_trigger_total} x {bonus.multiplier}**{exp} + {bonus.flat_bonus}*{exp})"
+                    )
+
+            elif bonus.match_kind == "last-stand":
+                if self.__durability != 0:
+                    continue
+
+                cond_ok = (
+                    True
+                    if not bonus.conditions
+                    else any(
+                        any(cond.check(r) for cond in bonus.conditions) for r in rolls
+                    )
+                )
+
+                if cond_ok:
+                    before_trigger_total = total
+                    exp = groups if bonus.stack_groups else 1
+                    total = total * (bonus.multiplier**exp) + (bonus.flat_bonus * exp)
+                    triggered.append(
+                        f"{bonus.name} ({bonus.match_kind}) [{cond_names}] "
                         f"({before_trigger_total} x {bonus.multiplier}**{exp} + {bonus.flat_bonus}*{exp})"
                     )
 

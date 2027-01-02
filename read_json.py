@@ -24,23 +24,23 @@ def compile_condition(spec: dict[str, Any]) -> tuple[str, Callable[[int], bool]]
     name = spec.get("name", op)
 
     if op in ("mod_eq", "%"):
-        divisor = spec["divisor"]
+        divisor = spec.get("divisor", 1)
         remainder = spec.get("remainder", 0)
         return name, lambda a, d=divisor, r=remainder: a % d == r
     if op in ("eq", "=="):
-        value = spec["value"]
+        value = spec.get("value")
         return name, lambda a, v=value: a == v
     if op in ("gte", ">="):
-        value = spec["value"]
+        value = spec.get("value")
         return name, lambda a, v=value: a >= v
     if op in ("gt", ">"):
-        value = spec["value"]
+        value = spec.get("value")
         return name, lambda a, v=value: a > v
     if op in ("lte", "<="):
-        value = spec["value"]
+        value = spec.get("value")
         return name, lambda a, v=value: a <= v
     if op in ("lt", "<"):
-        value = spec["value"]
+        value = spec.get("value")
         return name, lambda a, v=value: a < v
 
     raise ValueError(f"Unsupported condition operation: {op}")
@@ -54,18 +54,19 @@ def card_from_json(raw: str) -> Card:
         cond_items: list[DieCondition] = []
         for c in b.get("conditions", []):
             check_spec = c["check"] if isinstance(c, dict) and "check" in c else c
-            bonus_name, check_condition = compile_condition(check_spec)
+            condition_name, check_condition = compile_condition(check_spec)
             cond_items.append(
                 DieCondition(
                     check=check_condition,
                     name=(
-                        c.get("name", bonus_name) if isinstance(c, dict) else bonus_name
+                        c.get("name", condition_name) if isinstance(c, dict) else condition_name
                     ),
                 )
             )
 
         bonuses.append(
             BonusRule(
+                name=b.get("name", "Bonus Rule"),
                 conditions=tuple(cond_items),
                 match_kind=b.get("match_kind", "per-die"),
                 min_group_size=b.get("min_group_size", 2),

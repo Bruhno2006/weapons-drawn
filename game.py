@@ -31,8 +31,9 @@ if not bunch_of_cards:
     print(f"{deck_name} has no cards.")
     sys.exit(1)
 
+print(len(bunch_of_cards), "\n")
 
-for turn in range(10):
+for turn in range(20):
     player = players[turn % len(players)]
     user_card = random.choice(bunch_of_cards)
 
@@ -44,12 +45,10 @@ for turn in range(10):
     if len(user_card.last_triggered_bonuses) > 0:
         print(
             f"Roll: {user_card.current_rolls} -> "
-            f"[{' -> '.join(user_card.last_triggered_bonuses) or 'no bonus'}] -> {roll}"
+            f"{' -> '.join(map(str, user_card.last_triggered_bonuses))} -> {roll}"
         )
     else:
-        print(f"Roll: {user_card.current_rolls} -> {roll}")
-
-    print("\n")
+        print(f"Roll: {user_card.current_rolls} -> no bonus -> {roll}")
 
     if user_card.last_triggered_bonuses:
         print("Bonuses triggered:")
